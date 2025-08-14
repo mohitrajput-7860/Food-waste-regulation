@@ -1,84 +1,48 @@
-import React, { useState, useRef, useEffect } from 'react';
-import API from '../api/api';
-import './ChatBot.css';  // <-- CSS imported here
+import React, { useState } from 'react';
+import '../App.css'; // Corrected path
 
-const ChatBot = () => {
-  const [message, setMessage] = useState('');
-  const [chatLog, setChatLog] = useState([]);
-  const messagesEndRef = useRef(null);
+function ChatBot() {
+  const [messages, setMessages] = useState([
+    { from: 'bot', text: 'Hello! How can I help you reduce food waste today?' }
+  ]);
+  const [input, setInput] = useState('');
 
-  const sendMessage = async () => {
-    if (!message.trim()) return;
-
-    const newUserMessage = { sender: 'user', text: message };
-    setChatLog(prev => [...prev, newUserMessage]);
-    setMessage('');
-
-    try {
-      const res = await API.post('/chatbot', { message });
-      const botReply = res.data.reply;
-      setChatLog(prev => [...prev, { sender: 'bot', text: botReply }]);
-    } catch (error) {
-      console.error("Chatbot error:", error);
-      setChatLog(prev => [...prev, { sender: 'bot', text: "Sorry, I couldn't respond. Try again later." }]);
-    }
-  };
-
-  // Scroll to bottom when chatLog changes
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [chatLog]);
-
-  // Handle Enter key for sending message
-  const handleKeyDown = (e) => {
-    if (e.key === 'Enter') {
-      sendMessage();
-    }
+  const sendMessage = () => {
+    if (input.trim() === '') return;
+    setMessages([...messages, { from: 'user', text: input }]);
+    setTimeout(() => {
+      setMessages(prev => [...prev, { from: 'bot', text: "I'm still learning! Try asking about expiry or tips." }]);
+    }, 800);
+    setInput('');
   };
 
   return (
-    <div className="chatbot-container">
-      <div className="chatbot-header">
-        Chat Assistant
-        {/* You can add a close button here */}
+    <div className="chatbot">
+      <div className="chat-header">
+        🧠 Keep It Fresh Bot
       </div>
-
-      <div className="chatbot-messages">
-        {chatLog.map((msg, idx) => (
+      <div className="chat-body">
+        {messages.map((msg, idx) => (
           <div
             key={idx}
-            style={{
-              textAlign: msg.sender === 'user' ? 'right' : 'left',
-              marginBottom: '10px',
-              color: msg.sender === 'user' ? '#2874f0' : '#333',
-            }}
+            className={`chat-msg ${msg.from === 'user' ? 'user-msg' : 'bot-msg'}`}
           >
-            <strong>{msg.sender === 'user' ? 'You' : 'Bot'}: </strong>
             {msg.text}
           </div>
         ))}
-        <div ref={messagesEndRef} />
       </div>
-
-      <div className="chatbot-input-container">
+      <div className="chat-footer">
         <input
           type="text"
-          className="chatbot-input"
-          value={message}
-          placeholder="Ask something..."
-          onChange={e => setMessage(e.target.value)}
-          onKeyDown={handleKeyDown}
+          value={input}
+          onChange={e => setInput(e.target.value)}
+          onKeyDown={e => e.key === 'Enter' && sendMessage()}
+          placeholder="Type a message..."
         />
-        <button
-          className="chatbot-send-btn"
-          onClick={sendMessage}
-          disabled={!message.trim()}
-        >
-          Send
-        </button>
+        <button onClick={sendMessage}>Send</button>
       </div>
     </div>
   );
-};
+}
 
 export default ChatBot;

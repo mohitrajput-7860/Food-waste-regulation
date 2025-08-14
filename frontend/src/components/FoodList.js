@@ -1,26 +1,64 @@
 import React from 'react';
-import './FoodList.css';
-
-function isNearExpiry(dateStr) {
-  const today = new Date();
-  const expiry = new Date(dateStr);
-  const diffDays = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
-  return diffDays <= 3;
-}
+import '../App.css'; // Unified modern CSS
 
 function FoodList({ foodItems, onDelete }) {
+  const handleUse = async (id) => {
+    try {
+      const res = await fetch(`http://127.0.0.1:5000/api/use-item/${id}`, {
+        method: 'POST',
+      });
+      if (!res.ok) throw new Error('Failed to use item');
+      window.location.reload();
+    } catch (err) {
+      console.error('Error using item:', err);
+    }
+  };
+
+  const isExpired = (expiryDate) => {
+    const today = new Date().toISOString().split('T')[0];
+    return expiryDate < today;
+  };
+
   return (
     <div className="food-list">
-      {foodItems.map((item, idx) => (
-        <div key={idx} className={`food-item ${isNearExpiry(item.expiry_date) ? 'warning' : ''}`}>
-          <div>
-            <strong>{item.name}</strong> ({item.quantity})<br />
-            <small>Expires: {item.expiry_date}</small><br />
-            <small>Category: {item.category}</small>
+      {foodItems.length === 0 ? (
+        <p className="empty">No food items added yet.</p>
+      ) : (
+        foodItems.map((item) => (
+          <div
+            className={`food-card ${isExpired(item.expiry_date) ? 'expired' : ''}`}
+            key={item.id}
+          >
+            <div className="food-card-header">
+              <h3 className="food-name">{item.name}</h3>
+              <span className={`food-category ${item.category.toLowerCase()}`}>
+                {item.category}
+              </span>
+            </div>
+
+            <div className="food-details">
+              <p>
+                <strong>Expiry:</strong>{' '}
+                <span className={isExpired(item.expiry_date) ? 'expired-text' : ''}>
+                  {item.expiry_date}
+                </span>
+              </p>
+              <p>
+                <strong>Quantity:</strong> {item.quantity}
+              </p>
+            </div>
+
+            <div className="food-actions">
+              <button className="btn use" onClick={() => handleUse(item.id)}>
+                Use 1
+              </button>
+              <button className="btn delete" onClick={() => onDelete(item.id)}>
+                Delete
+              </button>
+            </div>
           </div>
-          <button onClick={() => onDelete(item.id)}>❌ Delete</button>
-        </div>
-      ))}
+        ))
+      )}
     </div>
   );
 }

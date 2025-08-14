@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import API from './api/api';
 import AddFoodForm from './components/AddFoodForm';
 import FoodList from './components/FoodList';
-import ChatBot from './components/ChatBot'; // ✅ Import chatbot
+import ChatBot from './components/ChatBot';
+import BulkUpload from './components/BulkUpload';
 import './App.css';
 
 function App() {
@@ -10,13 +11,21 @@ function App() {
   const [category, setCategory] = useState('');
 
   const fetchFood = async () => {
-    const res = await API.get('/list_food');
-    setFoodItems(res.data);
+    try {
+      const res = await API.get('/list_food');
+      setFoodItems(res.data);
+    } catch (error) {
+      console.error('Failed to fetch food items:', error);
+    }
   };
 
   const handleDelete = async (id) => {
-    await API.delete(`/delete_food/${id}`);
-    fetchFood();
+    try {
+      await API.delete(`/delete_food/${id}`);
+      fetchFood();
+    } catch (error) {
+      console.error('Delete failed:', error);
+    }
   };
 
   useEffect(() => {
@@ -24,7 +33,9 @@ function App() {
   }, []);
 
   const filteredItems = category
-    ? foodItems.filter(item => item.category.toLowerCase() === category.toLowerCase())
+    ? foodItems.filter(item =>
+        item.category.toLowerCase().includes(category.toLowerCase())
+      )
     : foodItems;
 
   return (
@@ -34,10 +45,13 @@ function App() {
       {/* Add Food Form */}
       <AddFoodForm onFoodAdded={fetchFood} />
 
-      {/* Filter Input */}
+      {/* Bulk Upload */}
+      <BulkUpload onUpload={fetchFood} />
+
+      {/* Filter by Category */}
       <input
         type="text"
-        placeholder="Filter by category..."
+        placeholder="Filter by category (e.g. Dairy, Fruits)..."
         value={category}
         onChange={(e) => setCategory(e.target.value)}
         className="filter"
@@ -46,17 +60,8 @@ function App() {
       {/* Food List */}
       <FoodList foodItems={filteredItems} onDelete={handleDelete} />
 
-      {/* ✅ Chatbot - Fixed bottom right */}
-      <div
-        style={{
-          position: 'fixed',
-          bottom: '20px',
-          right: '20px',
-          zIndex: 1000,
-          maxWidth: '350px',
-          width: '100%'
-        }}
-      >
+      {/* Chatbot */}
+      <div className="chatbot">
         <ChatBot />
       </div>
     </div>

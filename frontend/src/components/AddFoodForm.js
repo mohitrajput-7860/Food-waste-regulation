@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
 import API from '../api/api';
-import './AddFoodForm.css';
 
 function AddFoodForm({ onFoodAdded }) {
-  const [form, setForm] = useState({
+  const [formData, setFormData] = useState({
     name: '',
     quantity: '',
     expiry_date: '',
@@ -11,23 +10,26 @@ function AddFoodForm({ onFoodAdded }) {
   });
 
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await API.post('/add_food', form);
-    setForm({ name: '', quantity: '', expiry_date: '', category: '' });
+    await API.post('/add_food', formData);
+    setFormData({ name: '', quantity: '', expiry_date: '', category: '' });
     onFoodAdded();
   };
 
   return (
-    <form onSubmit={handleSubmit} className="form">
-      <input name="name" value={form.name} onChange={handleChange} placeholder="Food name" required />
-      <input name="quantity" value={form.quantity} onChange={handleChange} placeholder="Quantity" required />
-      <input name="expiry_date" type="date" value={form.expiry_date} onChange={handleChange} required />
-      <input name="category" value={form.category} onChange={handleChange} placeholder="Category (e.g. Dairy)" />
-      <button type="submit">Add Food</button>
+    <form className="card" onSubmit={handleSubmit}>
+      <h2 className="card-title">➕ Add Food Item</h2>
+      <div className="form-group">
+        <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="Food name" required />
+        <input type="number" name="quantity" value={formData.quantity} onChange={handleChange} placeholder="Quantity" required />
+        <input type="date" name="expiry_date" value={formData.expiry_date} onChange={handleChange} required />
+        <input type="text" name="category" value={formData.category} onChange={handleChange} placeholder="Category" />
+        <button type="submit" className="btn-primary">Add</button>
+      </div>
     </form>
   );
 }
